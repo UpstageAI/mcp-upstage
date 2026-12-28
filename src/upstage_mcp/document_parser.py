@@ -118,7 +118,7 @@ async def _save_document_parsing_result(
         response_file = DOCUMENT_PARSING_DIR / f"{Path(file_path).stem}_{timestamp}_upstage.json"
         
         # Use async file writing
-        await async_json_dump(result, response_file, ensure_ascii=False, indent=2)
+        response_file = await async_json_dump(result, response_file, ensure_ascii=False, indent=2)
         
         if ctx:
             await ctx.report_progress(100, 100)
