@@ -224,7 +224,7 @@ async def extract_information_from_file(
     api_key: str,
     ctx: Optional[Context] = None,
     schema_path: Optional[str] = None,
-    schema_json: Optional[str] = None,
+    schema_json: Optional[str | Dict[str, Any]] = None,
     auto_generate_schema: bool = True
 ) -> str:
     """
@@ -237,7 +237,7 @@ async def extract_information_from_file(
         api_key: Upstage API key
         ctx: Optional MCP Context for progress reporting
         schema_path: Optional path to a JSON file containing the extraction schema
-        schema_json: Optional JSON string containing the extraction schema
+        schema_json: Extraction schema as a JSON string or an already decoded object
         auto_generate_schema: Whether to automatically generate a schema
         
     Returns:
@@ -273,11 +273,14 @@ async def extract_information_from_file(
         schema_file = None
         
         # Priority: 1. schema_json (direct JSON), 2. schema_path (file), 3. auto-generate
-        if schema_json:
+        if schema_json is not None:
             try:
-                schema = json.loads(schema_json)
+                schema = json.loads(schema_json) if isinstance(schema_json, str) else schema_json
             except json.JSONDecodeError:
-                return f"Error: Invalid JSON in schema_json"
+                return "Error: Invalid JSON in schema_json"
+            if not isinstance(schema, dict) or not schema:
+                return "Error: schema_json must be a non-empty JSON object"
+            schema_path = None
         elif schema_path:
             if ctx:
                 await ctx.info(f"Loading schema from {schema_path}")
@@ -297,7 +300,7 @@ async def extract_information_from_file(
                 # Save generated schema for future use
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 schema_file = SCHEMAS_DIR / f"{Path(file_path).stem}_{timestamp}_schema.json"
-                await async_json_dump(schema, schema_file, indent=2)
+                schema_file = await async_json_dump(schema, schema_file, indent=2)
                 
                 if ctx:
                     await ctx.info(f"Generated schema saved to {schema_file}")
@@ -319,7 +322,7 @@ async def extract_information_from_file(
             # Save results with timestamp to prevent overwriting
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             result_file = INFO_EXTRACTION_DIR / f"{Path(file_path).stem}_{timestamp}_extraction.json"
-            await async_json_dump(result, result_file, indent=2)
+            result_file = await async_json_dump(result, result_file, indent=2)
             
             if ctx:
                 await ctx.report_progress(100, 100)

@@ -1,21 +1,25 @@
 """File utilities for Upstage MCP server."""
 
 import json
-import aiofiles
+from itertools import count
+from pathlib import Path
 from typing import Any
 
+import aiofiles
 
-async def async_json_dump(data: Any, filepath: str, **kwargs) -> None:
-    """
-    Save JSON data asynchronously to avoid blocking the event loop.
-    
-    Args:
-        data: Data to serialize to JSON
-        filepath: Path to save the JSON file
-        **kwargs: Additional arguments for json.dumps
-    """
-    async with aiofiles.open(filepath, 'w', encoding='utf-8') as f:
-        await f.write(json.dumps(data, **kwargs))
+
+async def async_json_dump(data: Any, filepath: str | Path, **kwargs) -> Path:
+    """Create a new JSON file and return its actual path, even after a name collision."""
+    path = Path(filepath)
+    content = json.dumps(data, **kwargs)
+    for index in count():
+        candidate = path if not index else path.with_name(f"{path.stem}_{index}{path.suffix}")
+        try:
+            async with aiofiles.open(candidate, "x", encoding="utf-8") as f:
+                await f.write(content)
+            return candidate
+        except FileExistsError:
+            continue
 
 
 async def async_json_load(filepath: str) -> Any:

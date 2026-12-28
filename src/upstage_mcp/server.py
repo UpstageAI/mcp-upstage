@@ -2,7 +2,6 @@
 
 import os
 from typing import Annotated, Literal, Optional, List
-from pathlib import Path
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP, Context
@@ -21,10 +20,6 @@ if not API_KEY:
     raise ValueError("UPSTAGE_API_KEY not set in environment variables")
 
 mcp = FastMCP("mcp-upstage")
-
-# Output directories are created when modules are imported
-output_dir = Path.home() / ".mcp-upstage" / "outputs"
-print(f"Output directories created at: {output_dir}")
 
 # Document Parsing Tool
 @mcp.tool()
@@ -77,7 +72,7 @@ async def extract_information(
     file_path: Annotated[str, Field(description="Path to the document file to process")],
     ctx: Context,
     schema_path: Annotated[Optional[str], Field(description="Path to JSON file containing the extraction schema (optional)")] = None,
-    schema_json: Annotated[Optional[str], Field(description="JSON string containing the extraction schema (optional)")] = None,
+    schema_json: Annotated[Optional[str | dict], Field(description="Extraction schema as a JSON object or JSON string")] = None,
     auto_generate_schema: Annotated[bool, Field(description="Whether to automatically generate a schema")] = True
 ) -> str:
     """Extract structured information from documents using Upstage Universal Information Extraction.
@@ -93,7 +88,7 @@ async def extract_information(
     Args:
         file_path: Path to the document file to process
         schema_path: Optional path to a JSON file containing the extraction schema
-        schema_json: Optional JSON string containing the extraction schema
+        schema_json: Optional extraction schema as a JSON object or JSON string
         auto_generate_schema: Whether to automatically generate a schema if none is provided
     """
     return await info_extractor.extract_information_from_file(

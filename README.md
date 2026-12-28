@@ -186,6 +186,7 @@ The server exposes two primary tools for AI models:
    - **Description:** Extracts structured information from documents based on predefined or auto-generated schemas.
    - **Parameters:**  
      `file_path` – the document file path;  
+     `schema_json` (optional) – a non-empty JSON object or its JSON string representation. Takes precedence over `schema_path`.
      `schema_path` (optional) – a JSON file with an extraction schema;  
      `auto_generate_schema` (default true) – whether to auto-generate a schema.
    - **Example Query:**  
@@ -323,7 +324,7 @@ Restart the client, initialize the MCP connection, and list tools. Confirm `pars
 
 For an end-to-end check, use a small synthetic document with known values. Verify default/standard, enhanced, and auto parsing, the API-reported model and per-mode `usage`, information extraction, and the saved result files under `~/.mcp-upstage/outputs/`. Test automatic schema generation and an explicit schema. These calls use the real Upstage API and incur normal usage charges; enhanced processing can cost more than standard. Import or tool-list checks alone do not verify document processing.
 
-**Known limitation observed with `mcp-upstage 0.2.0` and `mcp 1.30.0`:** passing a JSON object encoded as a `schema_json` string fails MCP argument validation before the extraction API is called. Automatic schema generation and `schema_path` with a JSON schema file were verified successfully. Record this limitation when validating 0.2.0; do not count the failing path as passed.
+When testing inline schemas, pass the same schema as a JSON object and as a JSON string. Both should reach extraction. The published 0.2.0 release had a validation issue with inline schema strings. Use `schema_path` as a workaround on that release.
 
 If publishing fails, inspect the failed job before retrying. Check token access, the version, and whether either distribution was already uploaded. Do not assume a failed workflow means no files reached the index. For a faulty published package, fix the code and release a new version rather than overwriting the existing one.
 
